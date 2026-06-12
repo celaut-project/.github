@@ -1,4 +1,4 @@
-__*Celaut is a set of simple rules for software design and distribution. It is based on two main elements: nodes and services.*__
+__*A formal model for the self-organization of software service ecosystems using a minimal set of local rules.*__
 
 This architecture allows services to focus on their functionality, without worrying about the underlying infrastructure. Nodes, for their part, can efficiently manage the execution of instances, without worrying about their usefulness.
 
