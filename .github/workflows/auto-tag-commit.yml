@@ -1,0 +1,40 @@
+name: Pin Current Commit to Issue
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  attach-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get latest commit and update issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const defaultBranch = context.payload.repository.default_branch;
+
+            // 1. Get the latest commit from the default branch (main/master)
+            const { data: branchData } = await github.rest.repos.getBranch({
+              owner,
+              repo,
+              branch: defaultBranch
+            });
+            const commitSha = branchData.commit.sha;
+            const commitUrl = branchData.commit.html_url;
+
+            // 2. Append the commit link to the end of the issue body
+            const currentBody = context.payload.issue.body || '';
+            const footer = `\n\n---\n🤖 **Automated Context:** Created at commit [\`${commitSha.substring(0, 7)}\`](${commitUrl}) (\`${defaultBranch}\`)`;
+
+            await github.rest.issues.update({
+              owner,
+              repo,
+              issue_number: context.payload.issue.number,
+              body: currentBody + footer
+            });
